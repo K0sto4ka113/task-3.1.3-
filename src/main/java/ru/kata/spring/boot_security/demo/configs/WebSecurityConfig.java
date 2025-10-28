@@ -34,25 +34,20 @@ public class WebSecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        // Разрешаем доступ к статическим ресурсам и основным страницам
                         .antMatchers("/", "/login", "/error", "/css/**", "/js/**", "/webjars/**").permitAll()
-                        // Админские эндпоинты
                         .antMatchers("/admin/**").hasRole("ADMIN")
-                        // Пользовательские эндпоинты
                         .antMatchers("/user/**").hasAnyRole("USER", "ADMIN")
-                        .antMatchers("/user-panel").hasAnyRole("USER", "ADMIN") // Добавляем user-panel
-                        // Для обратной совместимости оставляем старые пути
+                        .antMatchers("/user-panel").hasAnyRole("USER", "ADMIN")
                         .antMatchers("/users/**").hasAnyRole("USER", "ADMIN")
                         .antMatchers("/user-update/**").authenticated()
                         .antMatchers("/users/info").authenticated()
-                        // Все остальные запросы требуют аутентификации
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/process_login")
                         .successHandler((request, response, authentication) -> {
-                            // Кастомный обработчик успешного входа
+
                             boolean isAdmin = authentication.getAuthorities().stream()
                                     .anyMatch(grantedAuthority -> grantedAuthority.getAuthority().equals("ROLE_ADMIN"));
 
@@ -75,7 +70,6 @@ public class WebSecurityConfig {
                 .exceptionHandling(exception -> exception
                         .accessDeniedHandler(accessDeniedHandler())
                 );
-        // УБИРАЕМ отключение CSRF - оставляем включенным по умолчанию
 
         return http.build();
     }

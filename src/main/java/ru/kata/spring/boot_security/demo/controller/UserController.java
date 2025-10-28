@@ -18,7 +18,6 @@ public class UserController {
 
     @GetMapping("/user-panel")
     public String userPanel(Model model, Authentication authentication) {
-        // Получаем данные текущего пользователя
         String email = authentication.getName();
         User currentUser = userService.findUserByEmail(email);
 

@@ -28,7 +28,6 @@ public class AdminController {
         this.roleService = roleService;
     }
 
-    // ✅ ОСНОВНОЙ МЕТОД для админ-панели
     @GetMapping
     public String adminPanel(Model model) {
         List<User> users = userService.findAllUsers();
@@ -38,10 +37,8 @@ public class AdminController {
 
     @GetMapping("/user")
     public String userPage(Model model) {
-        // Получаем всех пользователей
         List<User> users = userService.findAllUsers();
 
-        // Фильтруем только ADMIN пользователей
         List<User> adminUsers = users.stream()
                 .filter(user -> user.getRoles().stream()
                         .anyMatch(role -> role.getName().equals("ROLE_ADMIN")))
@@ -76,7 +73,6 @@ public class AdminController {
         }
 
         try {
-            // ... ваш код создания пользователя ...
 
             User savedUser = userService.createUser(user);
             System.out.println("=== DEBUG: USER CREATED SUCCESSFULLY ===");
@@ -94,7 +90,7 @@ public class AdminController {
             return "admin/add-new-user";
         }
     }
-    // ✅ ОБНОВЛЕННЫЙ МЕТОД для модального окна
+
     @PostMapping("/users/{id}/edit")
     public String updateUser(@PathVariable Long id,
                              @RequestParam String firstName,
@@ -110,19 +106,14 @@ public class AdminController {
                 return "redirect:/admin?error=user_not_found";
             }
 
-            // Обновляем данные пользователя
             existingUser.setFirstName(firstName);
             existingUser.setLastName(lastName);
             existingUser.setAge(age);
             existingUser.setEmail(email);
 
-            // Обновляем пароль, если предоставлен
             if (password != null && !password.trim().isEmpty()) {
-                // Здесь должна быть логика обновления пароля
-                // userService.updatePassword(existingUser, password);
             }
 
-            // Обновляем роли
             if (roles != null && !roles.isEmpty()) {
                 Set<Role> userRoles = new HashSet<>();
                 for (String roleName : roles) {
@@ -155,7 +146,6 @@ public class AdminController {
         }
     }
 
-    // ✅ Вспомогательный метод для установки ролей
     private void setUserRoles(User user, List<Long> roleIds) {
         if (roleIds != null && !roleIds.isEmpty()) {
             Set<Role> roles = new HashSet<>();
